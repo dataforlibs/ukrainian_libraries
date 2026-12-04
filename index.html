@@ -4,20 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>War damage to Ukrainian libraries: National Library survey and attacked libraries</title>
-<meta name="description" content="Interactive map of Ukrainian libraries reported destroyed or damaged in the war, Ministry of Culture counts by oblast, and 17 quarterly stages of the National Library of Ukraine survey, with cumulative charts for each region. Crimea, Donetsk and Luhansk are shown as territory of Ukraine unlawfully occupied by Russia.">
-<meta name="keywords" content="Ukraine, libraries, war damage, destroyed libraries, attacked libraries, National Library of Ukraine, library survey, map, cultural heritage, Ukrainian libraries">
-<meta name="author" content="Olha Buchel">
-<link rel="canonical" href="https://dataforlibs.github.io/ukrainian_libraries/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="War damage to Ukrainian libraries: National Library survey and attacked libraries">
-<meta property="og:description" content="Interactive map of Ukrainian libraries reported destroyed or damaged in the war, Ministry of Culture counts by oblast, and 17 quarterly stages of the National Library of Ukraine survey, with cumulative charts for each region. Crimea, Donetsk and Luhansk are shown as territory of Ukraine unlawfully occupied by Russia.">
-<meta property="og:url" content="https://dataforlibs.github.io/ukrainian_libraries/">
-<meta property="og:image" content="https://dataforlibs.github.io/ukrainian_libraries/preview.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="War damage to Ukrainian libraries: National Library survey and attacked libraries">
-<meta name="twitter:description" content="Interactive map of Ukrainian libraries reported destroyed or damaged in the war, Ministry of Culture counts by oblast, and 17 quarterly stages of the National Library of Ukraine survey, with cumulative charts for each region. Crimea, Donetsk and Luhansk are shown as territory of Ukraine unlawfully occupied by Russia.">
-<meta name="twitter:image" content="https://dataforlibs.github.io/ukrainian_libraries/preview.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"War damage to Ukrainian libraries: National Library survey and attacked libraries","description":"Interactive map of Ukrainian libraries reported destroyed or damaged in the war, Ministry of Culture counts by oblast, and 17 quarterly stages of the National Library of Ukraine survey, with cumulative charts for each region. Crimea, Donetsk and Luhansk are shown as territory of Ukraine unlawfully occupied by Russia.","url":"https://dataforlibs.github.io/ukrainian_libraries/","creator":{"@type":"Person","name":"Olha Buchel"},"keywords":["Ukraine","libraries","war damage","National Library of Ukraine","survey","map"],"isPartOf":{"@type":"WebSite","name":"Data Science for Libraries","url":"https://dataforlibs.github.io/"}}</script>
 <style>
 :root{--bg:#f7f6f2;--card:#fff;--ink:#1c1b19;--mute:#6b6a65;--line:#e2e0d8;--grid:#e9e7df;--sea:#e8eef1;--land:#fdfcf9;--bord:#9a9890;
 --library:#2563eb;--museum:#ea580c;--theatre:#9333ea;--arts_centre:#0891b2;--community_centre:#8a9a5b;--gallery:#dc2626;--church:#78716c;--dmg:#b91c1c;--sv:#b45309}
@@ -59,7 +45,6 @@ input[type=search]{width:100%;padding:8px 10px;border:1px solid var(--line);bord
 .dmgrow{display:flex;gap:6px;font-size:12.5px;padding:1px 0}.dmgrow span:first-child{flex:1}.dmgrow span{font-variant-numeric:tabular-nums}.dmgrow .d{color:var(--dmg);width:38px;text-align:right}.dmgrow .p{width:52px;text-align:right}.sw{display:inline-block;width:11px;height:11px;border-radius:50%;border:2.2px solid var(--dmg);vertical-align:-2px;margin-right:6px}
 .yr text{font-size:10px;fill:var(--mute)}
 </style>
-<script data-goatcounter="https://dataforlibs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <header>
@@ -134,7 +119,7 @@ function drawBorders(B){
  B.adm1.forEach(f=>{const d=f.r.map(ringPath).join("");
   const occ=Object.keys(OCC).find(n=>f.n.indexOf(n)===0||f.n===n);
   mk("path",{d,"fill-rule":"evenodd",fill:css("land"),stroke:"none"},gB);
-  if(occ)mk("path",{d,"fill-rule":"evenodd",fill:"url(#occ)",stroke:"none"},gB);
+  if(occ&&(f.n.indexOf("Crimea")>=0||f.n==="Sevastopol"))mk("path",{d,"fill-rule":"evenodd",fill:"url(#occ)",stroke:"none"},gB);
   const tint=mk("path",{d,"fill-rule":"evenodd",fill:hasData.has(f.n)?"var(--library)":"none","fill-opacity":.07,stroke:css("bord"),"stroke-width":.8,"vector-effect":"non-scaling-stroke","stroke-linejoin":"round"},gB);tintEls.push(tint);
   const dv=DMG.o[f.n==="Kyiv City"?"Kyiv":f.n];const dm=mk("path",{d,"fill-rule":"evenodd",fill:css("dmg"),"fill-opacity":0,stroke:"none"},gB);dmgEls.push({dm,n:dv?dv[1]+dv[2]:null});const sp=mk("path",{d,"fill-rule":"evenodd",fill:"var(--sv)","fill-opacity":0,stroke:"none"},gB);svEls.push({p:sp,n:f.n});
   bboxes[f.n]=bbox(f.r);RINGS[f.n]=f.r;DS[f.n]=d;
@@ -194,7 +179,7 @@ const OCCN=new Set(['Autonomous Republic of Crimea','Sevastopol','Donetsk','Luha
 const oname=n=>n==='Autonomous Republic of Crimea'?'Crimea':n;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function select(e){sel=e;const d=e.d,type={n:"node",w:"way",r:"relation"}[d.t];
- document.getElementById("detail").innerHTML=`<b>${esc(d.n||"(no name tagged)")}</b>${LABEL[d.c]}${d.r?"<br>"+esc(oname(d.r))+(OCCN.has(d.r)?(d.r==="Donetsk"||d.r==="Luhansk"?" Oblast":"")+" · Ukraine, unlawfully occupied by Russia":(d.r==="Kyiv City"?"":" Oblast")):""}${d.x?`<br><b style="color:var(--dmg)">Documented as ${esc(d.x)}</b>${esc(d.xs)} · <a href="${esc(d.xu)}" target="_blank" rel="noopener">source</a>`:""}${d.a?"<br>"+esc(d.a):""}${d.h?"<br>Hours: "+esc(d.h):""}${d.ap?"<br>Approximate location (town or site centre); not an OpenStreetMap object":`<br>Last edited ${d.y} · <a href="https://www.openstreetmap.org/${type}/${d.id}" target="_blank" rel="noopener">OSM ${type} ${d.id}</a>`}${/^https?:/.test(d.w)?` · <a href="${esc(d.w)}" target="_blank" rel="noopener">website</a>`:""}`;draw()}
+ document.getElementById("detail").innerHTML=`<b>${esc(d.n||"(no name tagged)")}</b>${LABEL[d.c]}${d.r?"<br>"+esc(oname(d.r))+(OCCN.has(d.r)?(d.r==="Donetsk"||d.r==="Luhansk"?" Oblast":"")+" · Ukraine, unlawfully occupied by Russia":(d.r==="Kyiv City"?"":" Oblast")):""}${d.x?`<br><b style="color:var(--dmg)">Documented as ${esc(d.x)}</b>${esc(d.xs)}${d.xu?` · <a href="${esc(d.xu)}" target="_blank" rel="noopener">source</a>`:""}`:""}${d.a?"<br>"+esc(d.a):""}${d.h?"<br>Hours: "+esc(d.h):""}${d.ap?"<br>Approximate location (town or site centre); not an OpenStreetMap object":`<br>Last edited ${d.y} · <a href="https://www.openstreetmap.org/${type}/${d.id}" target="_blank" rel="noopener">OSM ${type} ${d.id}</a>`}${/^https?:/.test(d.w)?` · <a href="${esc(d.w)}" target="_blank" rel="noopener">website</a>`:""}`;draw()}
 function zoomTo(bb){const x0=X(bb[0]),x1=X(bb[1]),y0=Y(bb[3]),y1=Y(bb[2]),w=Math.max(x1-x0,(y1-y0)/R)*1.12;vb={x:(x0+x1)/2-w/2,y:(y0+y1)/2-w*R/2,w,h:w*R};clamp();draw()}
 function buildList(){const el=document.getElementById("oblasts");el.innerHTML="";const by={};DATA.forEach(d=>by[d.r||"(outside borders)"]=(by[d.r||"(outside borders)"]||0)+1);
  const m=Math.max(...Object.values(by));Object.entries(by).sort((a,b)=>b[1]-a[1]).forEach(([n,c])=>{const b=document.createElement("button");b.className="leg";
@@ -218,7 +203,7 @@ function applyDmg(){dmgEls.forEach(o=>o.dm.setAttribute("fill-opacity",dmgOn&&o.
  <div id="svbody" style="display:none"><select id="svind" style="width:100%;margin-bottom:6px;font:inherit;padding:4px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px">${IK.map(k=>`<option value="${k}">${esc(SV.ind[k].l)}</option>`).join("")}</select>
  <div style="display:flex;gap:6px;align-items:center"><button id="svplay" class="leg" style="width:auto;border:1px solid var(--line);border-radius:6px;padding:3px 8px">▶</button><input id="svr" type="range" min="1" max="${ST.length}" value="${st}" style="flex:1"></div>
  <div id="svlab" style="font-size:12px;margin:4px 0;font-weight:600"></div><div id="svnat" style="font-size:11.5px;color:var(--mute);margin-bottom:6px"></div><div id="svtab"></div>
- <div style="color:var(--mute);font-size:11.5px;margin-top:6px">Source: National Library of Ukraine named after Yaroslav the Wise, 17 quarterly stages of the study “Public libraries of Ukraine under Russian armed aggression” (<a href="https://oth.nlu.org.ua/?cat=8" target="_blank" rel="noopener" style="color:var(--library)">oth.nlu.org.ua</a>). Values are those stated in each article's text; the full per-oblast tables are PDF attachments not yet included, so blank means not stated, not zero. Cumulative indicators carry the last stated value forward (marked with the stage it comes from). Shading uses one fixed scale per indicator so stages are comparable. Crimea and Sevastopol are not covered; Luhansk enters the series in stage X (Sept 2024) and occupied areas are incomplete. * Ukrainian territory unlawfully occupied by Russia, in whole or part.</div></div>`;
+ <div style="color:var(--mute);font-size:11.5px;margin-top:6px">Source: National Library of Ukraine named after Yaroslav the Wise, 18 quarterly stages of the study “Public libraries of Ukraine under Russian armed aggression” (<a href="https://oth.nlu.org.ua/?cat=8" target="_blank" rel="noopener" style="color:var(--library)">oth.nlu.org.ua</a>). Values are those stated in each article's text; the full per-oblast tables are PDF attachments not yet included, so blank means not stated, not zero. Cumulative indicators carry the last stated value forward (marked with the stage it comes from). Shading uses one fixed scale per indicator so stages are comparable. Crimea and Sevastopol are not covered; Luhansk enters the series in stage X (Sept 2024) and occupied areas are incomplete. * Ukrainian territory unlawfully occupied by Russia, in whole or part.</div></div>`;
  function draw2(){const I=SV.ind[ind],S=SV.stages[st];document.getElementById("svlab").textContent=`Stage ${S.r} · data as of ${S.a} · published ${S.p}`;
   const n=S.n;document.getElementById("svnat").innerHTML=`Nationwide at this stage: ${n.operating_libraries!=null?fmt(n.operating_libraries)+" of "+fmt(n.pre_war_libraries)+" libraries operating; ":""}${n.destroyed!=null?fmt(n.destroyed)+" buildings destroyed, "+fmt(n.partial)+" partially damaged, "+fmt(n.minor)+" minor damage. ":""}<a href="${S.u}" target="_blank" rel="noopener" style="color:var(--library)">Stage ${S.r} article</a>`;
   const rows=Object.keys(I.vals).map(ob=>[ob,val(ind,ob,st)]).filter(r=>r[1]).sort((a,b)=>b[1].v-a[1].v);
@@ -236,7 +221,7 @@ let regionSel=null;
 function inRings(rs,lo,la){let c=false;rs.forEach(r=>{for(let i=0,j=r.length-2;i<r.length;j=i,i+=2){const xi=r[i],yi=r[i+1],xj=r[j],yj=r[j+1];if((yi>la)!==(yj>la)&&lo<(xj-xi)*(la-yi)/(yj-yi)+xi)c=!c}});return c}
 function pickRegion(ev){const rc=svg.getBoundingClientRect(),sx=vb.x+(ev.clientX-rc.left)*vb.w/rc.width,sy=vb.y+(ev.clientY-rc.top)*vb.h/rc.height,lo=loMin+sx/(k*S),la=laMax-sy/S;
  const n=Object.keys(RINGS).find(n=>inRings(RINGS[n],lo,la));if(window.setRegion)setRegion(n||null)}
-(()=>{const el=document.getElementById("rg"),T0=Date.parse("2022-05-31"),T1=Date.parse("2026-06-30"),ST=Object.keys(SV.stages).map(Number);let hi=null;
+(()=>{const el=document.getElementById("rg"),T0=Date.parse("2022-05-31"),T1=Date.parse("2026-09-30"),ST=Object.keys(SV.stages).map(Number);let hi=null;
  const COL={destroyed:"var(--dmg)",partial:"var(--sv)",minor:"var(--arts_centre)",equip_full:"var(--theatre)",funds_full:"var(--library)",staff_dismissed:"var(--mute)",damage_mln_uah:"var(--community_centre)"};
  const NATK={destroyed:"destroyed",partial:"partial",minor:"minor",equip_full:"equip_full",funds_full:"funds_full",staff_dismissed:"dismissed_cumulative",damage_mln_uah:"damage_mln_uah_min"};
  const fmt=n=>Number.isInteger(n)?n.toLocaleString("en"):String(n);
@@ -248,7 +233,7 @@ function pickRegion(ev){const rc=svg.getBoundingClientRect(),sx=vb.x+(ev.clientX
   lines.forEach(l=>{if(!l.pts.length)return;g+=`<path d="${l.pts.map((p,i)=>(i?"L":"M")+px(p[0]).toFixed(1)+" "+py(p[1]).toFixed(1)).join("")}" fill="none" stroke="${l.c}" stroke-width="1.6"/>`+l.pts.map(p=>`<circle cx="${px(p[0]).toFixed(1)}" cy="${py(p[1]).toFixed(1)}" r="2" fill="${l.c}"><title>${esc(l.n)}: ${fmt(p[1])} · stage ${SV.stages[p[0]].r}, ${SV.stages[p[0]].a}</title></circle>`).join("")});
   const lg=lines.length>1?`<div style="font-size:10.5px;color:var(--mute)">${lines.map(l=>`<span style="color:${l.c}">●</span> ${esc(l.n)} ${l.pts.length?fmt(l.pts[l.pts.length-1][1]):"–"}`).join(" &nbsp; ")}</div>`:`<div style="font-size:10.5px;color:var(--mute)">latest stated: ${lines[0].pts.length?fmt(lines[0].pts[lines[0].pts.length-1][1])+" (stage "+SV.stages[lines[0].pts[lines[0].pts.length-1][0]].r+")":"–"}</div>`;
   return `<div style="margin-bottom:8px"><div style="font-size:12px;font-weight:600">${esc(title)} <span style="font-weight:400;color:var(--mute)">(${esc(unit)})</span></div><svg viewBox="0 0 ${W} ${H}" width="100%" data-l="${L}" data-w="${W-L-Rr}" data-tp="${Tp}" data-b="${py(0)}">${g}<rect class="tfut" x="${W-Rr}" y="${Tp}" width="0" height="${py(0)-Tp}" fill="var(--card)" opacity=".72" pointer-events="none"/><line class="tcur" x1="${W-Rr}" x2="${W-Rr}" y1="${Tp}" y2="${py(0)}" stroke="var(--ink)" stroke-width="1.2" pointer-events="none"/></svg>${lg}</div>`}
- window.svCursor=s=>{const T0=Date.parse("2022-05-31"),T1=Date.parse("2026-06-30"),a=SV.stages[s].a;document.querySelectorAll("#rg svg[data-w]").forEach(v=>{const L=+v.dataset.l,w=+v.dataset.w,x=L+(Date.parse(a)-T0)/(T1-T0)*w,end=L+w;v.querySelector(".tcur").setAttribute("x1",x);v.querySelector(".tcur").setAttribute("x2",x);const f=v.querySelector(".tfut");f.setAttribute("x",x);f.setAttribute("width",Math.max(0,end-x))})};
+ window.svCursor=s=>{const T0=Date.parse("2022-05-31"),T1=Date.parse("2026-09-30"),a=SV.stages[s].a;document.querySelectorAll("#rg svg[data-w]").forEach(v=>{const L=+v.dataset.l,w=+v.dataset.w,x=L+(Date.parse(a)-T0)/(T1-T0)*w,end=L+w;v.querySelector(".tcur").setAttribute("x1",x);v.querySelector(".tcur").setAttribute("x2",x);const f=v.querySelector(".tfut");f.setAttribute("x",x);f.setAttribute("width",Math.max(0,end-x))})};
  window.setRegion=n=>{regionSel=n;if(hi){hi.remove();hi=null}if(n&&DS[n]){hi=mk("path",{d:DS[n],"fill-rule":"evenodd",fill:"none",stroke:css("ink"),"stroke-width":2.2,"vector-effect":"non-scaling-stroke","stroke-linejoin":"round","pointer-events":"none"},gB)}
   const nm=n==null?"Ukraine (all)":oname(n)+(n==="Donetsk"||n==="Luhansk"?" Oblast":(n==="Kyiv City"||n==="Autonomous Republic of Crimea"||n==="Sevastopol"?"":" Oblast"));
   document.getElementById("rgname").textContent=nm;
@@ -262,7 +247,7 @@ function pickRegion(ev){const rc=svg.getBoundingClientRect(),sx=vb.x+(ev.clientX
    h+=chart("Total loss of collections","libraries",[{n:"collections",pts:series("funds_full",n),c:COL.funds_full}]);
    h+=chart("Staff dismissed since the invasion","persons",[{n:"dismissed",pts:series("staff_dismissed",n),c:COL.staff_dismissed}]);
    h+=chart("Estimated damage, minimum","mln UAH",[{n:"damage",pts:series("damage_mln_uah",n),c:COL.damage_mln_uah}]);
-   h+=`<div style="font-size:11px;color:var(--mute)">Dots are values stated in each stage's article text; gaps mean not stated. National Library of Ukraine survey, stages I–XVII (<a href="https://oth.nlu.org.ua/?cat=8" target="_blank" rel="noopener" style="color:var(--library)">source</a>). Hover a dot for the stage and date.</div>`}
+   h+=`<div style="font-size:11px;color:var(--mute)">Dots are values stated in each stage's article text; gaps mean not stated. National Library of Ukraine survey, stages I–XVIII (<a href="https://oth.nlu.org.ua/?cat=8" target="_blank" rel="noopener" style="color:var(--library)">source</a>). Hover a dot for the stage and date.</div>`}
   el.innerHTML=h;if(window.svCur)svCursor(window.svCur());const a=document.getElementById("rgall");if(a)a.onclick=e=>{e.preventDefault();setRegion(null)}};
  setRegion(null)})();
 document.getElementById("zin").onclick=()=>zoom(.7);document.getElementById("zout").onclick=()=>zoom(1.4);
@@ -276,13 +261,16 @@ CATS.forEach(([c,l])=>{const b=document.createElement("button");b.className="leg
  b.onclick=()=>{on.has(c)?on.delete(c):on.add(c);b.classList.toggle("off",!on.has(c));b.setAttribute("aria-pressed",on.has(c));draw()};lg.appendChild(b)});
 const pc=f=>Math.round(DATA.filter(f).length/DATA.length*100)+"%";
 document.getElementById("stats").innerHTML=[["Objects",DATA.length],["Have a name",pc(d=>d.n)],["Have opening hours",pc(d=>d.h)],["Have an address",pc(d=>d.a)],["Mapped as buildings (ways)",pc(d=>d.t!=="n")]].map(([a,b])=>`<div class="stat"><span>${a}</span><span>${b}</span></div>`).join("");
-(()=>{const by={};DATA.forEach(d=>{if(d.r)by[d.r]=1});const n=Object.keys(by).length;document.getElementById("sub").textContent="Libraries individually reported destroyed or damaged (rings; approximate where marked), Ministry of Culture oblast counts, and 17 quarterly stages of the National Library of Ukraine survey, with cumulative charts per region. Drag to pan, scroll to zoom."})();
+(()=>{const by={};DATA.forEach(d=>{if(d.r)by[d.r]=1});const n=Object.keys(by).length;document.getElementById("sub").textContent="Libraries individually reported destroyed or damaged (rings; approximate where marked), Ministry of Culture oblast counts, and 18 quarterly stages of the National Library of Ukraine survey, with cumulative charts per region. Drag to pan, scroll to zoom."})();
 document.getElementById("snap").textContent=META.ts;
 const ys={};DATA.forEach(d=>ys[d.y]=(ys[d.y]||0)+1);const yk=Object.keys(ys).map(Number).sort((a,b)=>a-b),ym=Math.max(...Object.values(ys)),ysv=document.getElementById("yr"),bw=270/yk.length;
 yk.forEach((y,i)=>{const h=ys[y]/ym*58;mk("rect",{x:i*bw+2,y:70-h,width:bw-4,height:h,rx:2,fill:"var(--mute)",opacity:.7},ysv);
  const t=mk("text",{x:i*bw+bw/2,y:84,"text-anchor":"middle"},ysv);t.textContent=String(y).slice(2);
  const v=mk("text",{x:i*bw+bw/2,y:66-h,"text-anchor":"middle"},ysv);v.textContent=ys[y]});
 draw();
+fetch("occupied.json").then(r=>r.json()).then(O=>{const gO=mk("g",{"pointer-events":"none"});svg.insertBefore(gO,gLab);mk("path",{d:O.r.map(ringPath).join(""),"fill-rule":"evenodd",fill:"#d9534f","fill-opacity":.28,stroke:"#b03a36","stroke-width":1,"stroke-opacity":.7,"vector-effect":"non-scaling-stroke","stroke-linejoin":"round"},gO);
+ const lg=document.createElement("div");lg.style.cssText="position:absolute;left:10px;bottom:10px;background:var(--card,#fff);color:var(--ink,#222);border:1px solid var(--bord,#ccc);border-radius:6px;padding:6px 9px;font-size:11px;line-height:1.5;max-width:260px;pointer-events:none;opacity:.94";
+ lg.innerHTML=`<div><span style="display:inline-block;width:14px;height:10px;background:#d9534f;opacity:.4;border:1px solid #b03a36;vertical-align:-1px;margin-right:6px"></span>Russian-occupied Ukraine as of ${O.asof}</div><div><svg width="14" height="10" style="vertical-align:-1px;margin-right:6px"><rect width="14" height="10" fill="url(#occ)" stroke="#888"/></svg>Crimea (occupied since 2014)</div><div style="color:var(--mute,#666);font-size:10px">Source: ${O.src}. Crimea, “DNR” and “LNR” are Ukraine, unlawfully occupied by Russia.</div>`;box.appendChild(lg)}).catch(()=>{});
 fetch("borders.json").then(r=>r.json()).then(drawBorders).catch(()=>{document.getElementById("sub").textContent+=" (Borders failed to load.)"});
 }).catch(e=>{document.getElementById("sub").textContent="Could not load the data files: "+e.message});
 </script>
